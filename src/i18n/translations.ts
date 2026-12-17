@@ -169,7 +169,7 @@ export const translations = {
 		},
 		commitments: {
 			eyebrow: 'Notre approche',
-			title: 'Pourquoi choisir SALHANIA SOLUTIONS ?',
+			title: 'Pourquoi choisir SALHANIA SOLUTIONS\u00a0?',
 			items: [
 				{
 					title: 'Un interlocuteur unique',

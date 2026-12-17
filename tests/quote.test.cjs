@@ -42,6 +42,7 @@ test('valid request reaches only the configured recipient with reply-to and idem
 	assert.deepEqual(message.to, ['contact@salhania-solutions.fr']);
 	assert.equal(message.reply_to, payload.email);
 	assert.ok(message.text.includes(payload.description));
+	assert.ok(message.text.includes('Service : Distribution automatique'));
 	assert.equal(calls[0][1].headers['Idempotency-Key'], `quote-${payload.requestId}`);
 });
 test('invalid fields, honeypot, cross-origin and oversized bodies never send email', async () => {
