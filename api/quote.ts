@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+const serviceLabels = {
+	vending: 'Distribution automatique',
+	supplies: 'Fournitures et consommables professionnels',
+	workplace: 'Équipements et aménagement des espaces professionnels',
+	logistics: 'Logistique et approvisionnement',
+	businessServices: 'Services généraux et prestations aux entreprises',
+	multiple: 'Plusieurs services',
+} as const;
 const services = ['vending', 'supplies', 'workplace', 'logistics', 'businessServices', 'multiple'] as const;
 const schema = z.object({
 	name: z.string().trim().min(1).max(100),
@@ -43,7 +51,7 @@ export default {
 			`Entreprise : ${data.company}`,
 			`E-mail : ${data.email}`,
 			`Téléphone : ${data.phone || 'Non renseigné'}`,
-			`Service : ${data.service}`,
+			`Service : ${serviceLabels[data.service]}`,
 			`Lieu : ${data.location}`,
 			'',
 			data.description,
