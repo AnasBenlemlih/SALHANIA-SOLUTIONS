@@ -20,7 +20,33 @@ const serviceImages = {
 	logistics: logisticsImage,
 	businessServices: businessServicesImage,
 } satisfies Record<ServiceImageKey, typeof vendingMachineImage>;
+
+const siteUrl = Astro.site?.href ?? 'https://salhania-solutions.fr/';
+const structuredData = {
+	'@context': 'https://schema.org',
+	'@type': 'Organization',
+	'@id': `${siteUrl}#organization`,
+	name: 'SALHANIA SOLUTIONS',
+	url: siteUrl,
+	email: 'contact@salhania-solutions.fr',
+	description: content.seo.description,
+	identifier: { '@type': 'PropertyValue', propertyID: 'SIREN', value: '107142671' },
+	address: {
+		'@type': 'PostalAddress',
+		streetAddress: '5 rue Nadar',
+		postalCode: '92500',
+		addressLocality: 'Rueil-Malmaison',
+		addressCountry: 'FR',
+	},
+	knowsAbout: content.services.items.map((service) => service.title),
+	makesOffer: content.services.items.map((service) => ({
+		'@type': 'Offer',
+		itemOffered: { '@type': 'Service', name: service.title },
+	})),
+};
 ---
+
+<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
 <main id="contenu">
 	<section class="relative isolate overflow-hidden bg-slate-950 text-white">
