@@ -48,10 +48,6 @@ export const legalTranslations = {
 					],
 				},
 				{
-					heading: 'Hébergement',
-					paragraphs: [`${host.name}, ${host.address} — ${host.website}.`],
-				},
-				{
 					heading: 'Propriété intellectuelle',
 					paragraphs: [
 						`L’ensemble des contenus de ce site (textes, visuels, éléments graphiques) est la propriété de ${company.name} ou utilisé avec autorisation. Toute reproduction ou représentation, totale ou partielle, sans autorisation préalable est interdite.`,
@@ -101,7 +97,6 @@ export const legalTranslations = {
 					heading: 'Vos droits',
 					paragraphs: [
 						`Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité de vos données. Pour les exercer, écrivez à ${company.email}.`,
-						'Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (www.cnil.fr).',
 					],
 				},
 			],
