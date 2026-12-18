@@ -1,22 +1,11 @@
 import type { Locale } from './translations';
 
-/**
- * Informations légales de la société.
- * Les valeurs « [à compléter] » doivent être renseignées avant la mise en production.
- */
-const TO_COMPLETE = '[à compléter]';
+
 
 export const company = {
 	name: 'SALHANIA SOLUTIONS',
-	legalForm: TO_COMPLETE, // ex. SAS, SASU
-	shareCapital: TO_COMPLETE, // ex. 1 000 €
-	siren: '107 142 671',
-	rcs: TO_COMPLETE, // ex. RCS Nanterre 107 142 671
-	vatNumber: TO_COMPLETE,
-	address: '5 rue Nadar, 92500 Rueil-Malmaison, France',
-	email: 'contact@salhania-solutions.fr',
-	publicationDirector: TO_COMPLETE, // nom du Président
-	retention: TO_COMPLETE, // ex. 3 ans à compter du dernier contact
+	legalForm: 'SASU', // ex. SAS, SASU
+	email: 'contact@salhania-solutions.fr'
 } as const;
 
 const host = {
@@ -54,16 +43,9 @@ export const legalTranslations = {
 				{
 					heading: 'Éditeur du site',
 					paragraphs: [
-						`${company.name}, ${company.legalForm} au capital de ${company.shareCapital}.`,
-						`Siège social : ${company.address}.`,
-						`SIREN : ${company.siren} — ${company.rcs}.`,
-						`Numéro de TVA intracommunautaire : ${company.vatNumber}.`,
+						`${company.name}, ${company.legalForm}`,
 						`Contact : ${company.email}.`,
 					],
-				},
-				{
-					heading: 'Directeur de la publication',
-					paragraphs: [`${company.publicationDirector}, en qualité de Président.`],
 				},
 				{
 					heading: 'Hébergement',
@@ -90,12 +72,6 @@ export const legalTranslations = {
 				'Comment SALHANIA SOLUTIONS traite les données personnelles transmises via son site.',
 			sections: [
 				{
-					heading: 'Responsable du traitement',
-					paragraphs: [
-						`${company.name}, ${company.address}, SIREN ${company.siren}. Contact : ${company.email}.`,
-					],
-				},
-				{
 					heading: 'Données collectées',
 					paragraphs: [
 						'Via le formulaire de devis : nom et prénom, entreprise, adresse e-mail, téléphone (facultatif), service recherché, ville et code postal, description du besoin.',
@@ -114,10 +90,6 @@ export const legalTranslations = {
 					paragraphs: [
 						`Les données sont destinées à ${company.name}. Pour l’hébergement du site et l’acheminement des e-mails, nous faisons appel à des sous-traitants : Vercel Inc. (hébergement) et Resend (envoi des e-mails), situés aux États-Unis. Ces transferts sont encadrés par des garanties appropriées au sens du RGPD (clauses contractuelles types de la Commission européenne ou cadre de protection des données UE–États-Unis).`,
 					],
-				},
-				{
-					heading: 'Durée de conservation',
-					paragraphs: [`Les données sont conservées pendant ${company.retention}.`],
 				},
 				{
 					heading: 'Mesure d’audience',
@@ -146,16 +118,9 @@ export const legalTranslations = {
 				{
 					heading: 'Website publisher',
 					paragraphs: [
-						`${company.name}, ${company.legalForm} with a share capital of ${company.shareCapital}.`,
-						`Registered office: ${company.address}.`,
-						`SIREN: ${company.siren} — ${company.rcs}.`,
-						`EU VAT number: ${company.vatNumber}.`,
+						`${company.name}, ${company.legalForm}.`,
 						`Contact: ${company.email}.`,
 					],
-				},
-				{
-					heading: 'Publication director',
-					paragraphs: [`${company.publicationDirector}, President.`],
 				},
 				{
 					heading: 'Hosting',
@@ -181,12 +146,7 @@ export const legalTranslations = {
 			seoDescription:
 				'How SALHANIA SOLUTIONS processes personal data sent through its website.',
 			sections: [
-				{
-					heading: 'Data controller',
-					paragraphs: [
-						`${company.name}, ${company.address}, SIREN ${company.siren}. Contact: ${company.email}.`,
-					],
-				},
+				
 				{
 					heading: 'Data collected',
 					paragraphs: [
@@ -206,10 +166,6 @@ export const legalTranslations = {
 					paragraphs: [
 						`The data is intended for ${company.name}. We use processors for website hosting and email delivery: Vercel Inc. (hosting) and Resend (email delivery), based in the United States. These transfers are covered by appropriate safeguards under the GDPR (European Commission standard contractual clauses or the EU–US Data Privacy Framework).`,
 					],
-				},
-				{
-					heading: 'Retention period',
-					paragraphs: [`Data is kept for ${company.retention}.`],
 				},
 				{
 					heading: 'Audience measurement',
