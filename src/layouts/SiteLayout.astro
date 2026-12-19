@@ -5,6 +5,7 @@ import FlagIcon from '../components/FlagIcon.astro';
 import '../styles/global.css';
 import type { Locale, PageContent } from '../i18n/translations';
 import { company, legalTranslations } from '../i18n/legal';
+import { orderPaths } from '../i18n/order';
 
 interface Props {
 	content: PageContent;
@@ -30,6 +31,7 @@ const legal = legalTranslations[locale];
 const localeTag = locale === 'fr' ? 'fr_FR' : 'en_US';
 const otherLocaleTag = otherLocale === 'fr' ? 'fr_FR' : 'en_US';
 const ogImageUrl = new URL('/og-image.jpg', Astro.site).href;
+const isOrderPage = Astro.url.pathname.replace(/\/?$/, '/') === orderPaths[locale];
 ---
 
 <!doctype html>
@@ -128,13 +130,20 @@ const ogImageUrl = new URL('/og-image.jpg', Astro.site).href;
 				</nav>
 				<nav
 					aria-label={content.navigation.label}
-					class="flex w-full items-center justify-between gap-4 text-sm font-medium text-slate-600 sm:w-auto sm:justify-start sm:gap-8"
+					class="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm font-medium text-slate-600 sm:w-auto sm:flex-nowrap sm:justify-start sm:gap-7"
 				>
 					<a class="whitespace-nowrap transition hover:text-teal-800" href={`${homePath}#services`}>
 						{content.navigation.services}
 					</a>
 					<a class="whitespace-nowrap transition hover:text-teal-800" href={`${homePath}#engagements`}>
 						{content.navigation.commitments}
+					</a>
+					<a
+						class="whitespace-nowrap font-semibold text-teal-800 underline-offset-4 transition hover:underline aria-[current=page]:underline"
+						href={orderPaths[locale]}
+						aria-current={isOrderPage ? 'page' : undefined}
+					>
+						{content.navigation.order}
 					</a>
 					<a
 						class="whitespace-nowrap rounded-full bg-slate-900 px-4 py-2.5 text-white sm:px-5 transition hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
@@ -155,6 +164,9 @@ const ogImageUrl = new URL('/og-image.jpg', Astro.site).href;
 						{company.email}
 					</a>
 					<nav aria-label={legal.footerLabel} class="flex flex-wrap gap-x-5 gap-y-2">
+						<a class="font-semibold text-teal-300 transition hover:text-teal-200" href={orderPaths[locale]}>
+							{content.navigation.order}
+						</a>
 						<a class="transition hover:text-teal-300" href={legal.notice.paths[locale]}>
 							{legal.notice.title}
 						</a>

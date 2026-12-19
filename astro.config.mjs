@@ -9,6 +9,7 @@ const site = 'https://salhania-solutions.fr';
 const translatedPages = [
 	{ fr: '/mentions-legales/', en: '/en/legal-notice/' },
 	{ fr: '/confidentialite/', en: '/en/privacy/' },
+	{ fr: '/commande/', en: '/en/order/' },
 ];
 
 // https://astro.build/config
@@ -28,7 +29,7 @@ export default defineConfig({
 		csp: {
 			directives: [
 				"default-src 'self'",
-				"img-src 'self' data:",
+				"img-src 'self' data: https://images.pexels.com",
 				"font-src 'self'",
 				"connect-src 'self'",
 				"object-src 'none'",

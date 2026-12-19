@@ -1,0 +1,10 @@
+---
+import OrderPage from '../../components/OrderPage.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { orderPaths, orderTranslations } from '../../i18n/order';
+import { translations } from '../../i18n/translations';
+---
+
+<SiteLayout content={translations.en} locale="en" seo={orderTranslations.en.seo} alternates={orderPaths}>
+	<OrderPage locale="en" />
+</SiteLayout>

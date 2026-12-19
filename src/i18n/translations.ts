@@ -17,6 +17,7 @@ export interface PageContent {
 		services: string;
 		commitments: string;
 		contact: string;
+		order: string;
 	};
 	hero: {
 		eyebrow: string;
@@ -75,6 +76,7 @@ export const translations = {
 			services: 'Nos services',
 			commitments: 'Nos engagements',
 			contact: 'Nous contacter',
+			order: 'Commander',
 		},
 		hero: {
 			eyebrow: 'Services et fournitures aux entreprises',
@@ -213,6 +215,7 @@ export const translations = {
 			services: 'Our services',
 			commitments: 'Our commitments',
 			contact: 'Contact us',
+			order: 'Order',
 		},
 		hero: {
 			eyebrow: 'Business services and supplies',

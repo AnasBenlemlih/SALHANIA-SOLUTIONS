@@ -9,11 +9,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "check": "astro check",
-    "test": "node --test tests/quote.test.cjs",
+    "test": "node --test tests/quote.test.cjs tests/order.test.cjs",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@astrojs/sitemap": "^3.7.4",
     "@tailwindcss/vite": "^4.3.4",
     "@vercel/analytics": "^2.0.1",

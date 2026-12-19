@@ -48,6 +48,24 @@ tester l'envoi sur un déploiement Preview avec ses variables configurées, ou a
 Compléter la politique de confidentialité avec les informations réelles de traitement
 et de conservation avant ouverture publique.
 
+## Générateur de commande (`/commande/`, `/en/order/`)
+
+Le client décrit son besoin en texte libre ; `api/order-parse.ts` demande à Claude
+(`claude-opus-5-5`, sortie structurée, repli automatique activé via `fallbacks: 'default'`)
+de le transformer en liste d'articles. `api/order-photo.ts` cherche une photo
+d'illustration sur Pexels, et `api/order-submit.ts` envoie la commande à Salhania
+puis une confirmation au client via Resend (mêmes variables que les devis).
+
+Variables Vercel supplémentaires (Production et Preview, jamais préfixées `PUBLIC_`) :
+
+- `ANTHROPIC_API_KEY` : clé de la Console Anthropic. Définir aussi une limite de
+  dépense mensuelle dans la Console (environ 0,03 $ par génération).
+- `PEXELS_API_KEY` : clé gratuite Pexels. Sans elle, la liste affiche une icône par catégorie.
+
+Ajouter des règles Vercel Firewall de limitation par IP sur `/api/order-parse`
+(par exemple 10 par minute) et `/api/order-submit` (par exemple 3 par minute).
+La liste est conservée dans le `localStorage` du navigateur jusqu'à l'envoi ou l'abandon.
+
 ## Mesure des performances sur Vercel
 
 La page d'accueil intègre Vercel Analytics et Speed Insights. Activer Speed Insights

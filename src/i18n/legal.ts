@@ -84,7 +84,7 @@ export const legalTranslations = {
 				{
 					heading: 'Destinataires',
 					paragraphs: [
-						`Les données sont destinées à ${company.name}. Pour l’hébergement du site et l’acheminement des e-mails, nous faisons appel à des sous-traitants : Vercel Inc. (hébergement) et Resend (envoi des e-mails), situés aux États-Unis. Ces transferts sont encadrés par des garanties appropriées au sens du RGPD (clauses contractuelles types de la Commission européenne ou cadre de protection des données UE–États-Unis).`,
+						`Les données sont destinées à ${company.name}. Pour l’hébergement du site et l’acheminement des e-mails, nous faisons appel à des sous-traitants : Vercel Inc. (hébergement) et Resend (envoi des e-mails), situés aux États-Unis. Sur la page « Commander », le texte que vous saisissez est transmis à Anthropic PBC (États-Unis) pour être transformé en liste d’articles, sans être conservé par le site ; les photos d’illustration proviennent de Pexels. Ces transferts sont encadrés par des garanties appropriées au sens du RGPD (clauses contractuelles types de la Commission européenne ou cadre de protection des données UE–États-Unis).`,
 					],
 				},
 				{
@@ -159,7 +159,7 @@ export const legalTranslations = {
 				{
 					heading: 'Recipients',
 					paragraphs: [
-						`The data is intended for ${company.name}. We use processors for website hosting and email delivery: Vercel Inc. (hosting) and Resend (email delivery), based in the United States. These transfers are covered by appropriate safeguards under the GDPR (European Commission standard contractual clauses or the EU–US Data Privacy Framework).`,
+						`The data is intended for ${company.name}. We use processors for website hosting and email delivery: Vercel Inc. (hosting) and Resend (email delivery), based in the United States. On the “Order” page, the text you type is sent to Anthropic PBC (United States) to turn it into an item list and is not stored by this website; illustrative photos come from Pexels. These transfers are covered by appropriate safeguards under the GDPR (European Commission standard contractual clauses or the EU–US Data Privacy Framework).`,
 					],
 				},
 				{
