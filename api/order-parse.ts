@@ -1,8 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import { parseOrderWithRules } from './_order-rules.js';
 
-/** Analyse d'un texte libre de commande par Claude : renvoie une liste d'articles structurée. */
+/**
+ * Analyse d'un texte libre de commande : par Claude si ANTHROPIC_API_KEY est définie,
+ * sinon (ou en cas d'échec) par des règles gratuites. Renvoie une liste d'articles structurée.
+ */
 
 const categories = ['food', 'drink', 'supplies', 'equipment', 'other'] as const;
 const units = ['piece', 'kg', 'liter', 'bottle', 'box', 'pack'] as const;
@@ -55,7 +59,7 @@ export interface OrderParseDeps {
 }
 
 const defaultDeps: OrderParseDeps = {
-	createClient: () => (process.env.ANTHROPIC_API_KEY ? new Anthropic({ timeout: 25_000, maxRetries: 1 }) : null),
+	createClient: () => (process.env.ANTHROPIC_API_KEY ? new Anthropic({ timeout: 25_000, maxRetries: 0 }) : null),
 	now: () => new Date(),
 };
 
@@ -84,12 +88,24 @@ export function createOrderParseHandler(deps: OrderParseDeps) {
 		// Champ piège rempli : réponse vide, sans appel au modèle.
 		if (website !== '') return reply(200, { code: 'empty', items: [], deliveryDate: null, headcount: null, pastDate: false });
 
-		const client = deps.createClient();
-		if (!client) {
-			console.error('Order parsing configuration missing (ANTHROPIC_API_KEY).');
-			return reply(503, { code: 'unavailable' });
-		}
 		const today = parisDate(deps.now());
+		// Sans clé Claude (offre gratuite) ou en cas d'échec : analyse par règles, sans IA.
+		const withRules = () => {
+			const result = parseOrderWithRules(text, locale, today);
+			let deliveryDate = result.deliveryDate;
+			const pastDate = deliveryDate !== null && deliveryDate < today;
+			if (pastDate) deliveryDate = null;
+			return reply(200, {
+				code: result.items.length ? 'ok' : 'empty',
+				items: result.items,
+				deliveryDate,
+				headcount: result.headcount,
+				pastDate,
+				engine: 'rules',
+			});
+		};
+		const client = deps.createClient();
+		if (!client) return withRules();
 		try {
 			const message = await client.beta.messages.parse({
 				model: 'claude-opus-5-5',
@@ -107,7 +123,7 @@ export function createOrderParseHandler(deps: OrderParseDeps) {
 			});
 			if (message.stop_reason === 'refusal' || !message.parsed_output) {
 				console.error('Order parsing returned no usable output:', message.stop_reason);
-				return reply(502, { code: 'unavailable' });
+				return withRules();
 			}
 			const output = message.parsed_output;
 			const items = output.items
@@ -126,18 +142,14 @@ export function createOrderParseHandler(deps: OrderParseDeps) {
 			const pastDate = deliveryDate !== null && deliveryDate < today;
 			if (pastDate) deliveryDate = null;
 			const headcount = output.headcount && output.headcount > 0 && output.headcount < 100000 ? output.headcount : null;
-			return reply(200, { code: items.length ? 'ok' : 'empty', items, deliveryDate, headcount, pastDate });
+			return reply(200, { code: items.length ? 'ok' : 'empty', items, deliveryDate, headcount, pastDate, engine: 'ai' });
 		} catch (error) {
-			if (error instanceof Anthropic.RateLimitError) {
-				console.error('Order parsing rate limited by the Claude API.');
-				return reply(429, { code: 'busy' });
-			}
 			if (error instanceof Anthropic.APIError) {
-				console.error('Claude API error during order parsing:', error.status);
+				console.error('Claude API error during order parsing, using rules:', error.status);
 			} else {
-				console.error('Order parsing failed or timed out.');
+				console.error('Order parsing failed or timed out, using rules.');
 			}
-			return reply(502, { code: 'unavailable' });
+			return withRules();
 		}
 	};
 }

@@ -19,7 +19,7 @@ export const orderTranslations = {
 		inputLabel: 'Votre besoin',
 		placeholder:
 			'Ex. : Pour le 25/12/2026, une réception de 20 personnes : pain, fromage, café, jus d’orange frais, eau, barres protéinées, fruits mixtes, fruits secs et une machine à panini.',
-		inputHelp: 'Entre 10 et 1 000 caractères. Votre texte est analysé par une IA (Anthropic) et n’est pas conservé.',
+		inputHelp: 'Entre 10 et 1 000 caractères. Votre texte sert uniquement à préparer la liste et n’est pas conservé.',
 		generate: 'Générer ma commande',
 		generating: 'Analyse en cours…',
 		tooShort: 'Décrivez votre besoin en au moins 10 caractères.',
@@ -89,7 +89,7 @@ export const orderTranslations = {
 		inputLabel: 'What you need',
 		placeholder:
 			'E.g.: For 25/12/2026, a reception for 20 people: bread, cheese, coffee, fresh orange juice, water, protein bars, mixed fruit, dried fruit and a panini press.',
-		inputHelp: 'Between 10 and 1,000 characters. Your text is analysed by an AI (Anthropic) and is not stored.',
+		inputHelp: 'Between 10 and 1,000 characters. Your text is only used to prepare the list and is not stored.',
 		generate: 'Generate my order',
 		generating: 'Analysing…',
 		tooShort: 'Please describe your needs in at least 10 characters.',

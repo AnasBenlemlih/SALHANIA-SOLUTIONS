@@ -56,10 +56,16 @@ de le transformer en liste d'articles. `api/order-photo.ts` cherche une photo
 d'illustration sur Pexels, et `api/order-submit.ts` envoie la commande à Salhania
 puis une confirmation au client via Resend (mêmes variables que les devis).
 
+Sans `ANTHROPIC_API_KEY`, la page fonctionne gratuitement : `api/_order-rules.ts`
+reconnaît les produits courants (dictionnaire FR/EN), la date, le nombre de personnes
+et les quantités. Les mots non reconnus deviennent des articles « Autre » modifiables.
+Cette analyse sert aussi de secours si l'appel à Claude échoue. Pour enrichir la
+reconnaissance, ajouter des entrées au tableau `catalog` de ce fichier.
+
 Variables Vercel supplémentaires (Production et Preview, jamais préfixées `PUBLIC_`) :
 
-- `ANTHROPIC_API_KEY` : clé de la Console Anthropic. Définir aussi une limite de
-  dépense mensuelle dans la Console (environ 0,03 $ par génération).
+- `ANTHROPIC_API_KEY` (facultative) : clé de la Console Anthropic pour l'analyse par IA.
+  Définir aussi une limite de dépense mensuelle dans la Console (environ 0,03 $ par génération).
 - `PEXELS_API_KEY` : clé gratuite Pexels. Sans elle, la liste affiche une icône par catégorie.
 
 Ajouter des règles Vercel Firewall de limitation par IP sur `/api/order-parse`

@@ -27,7 +27,11 @@ class RateLimitError extends APIError {}
 class FakeAnthropic {}
 FakeAnthropic.APIError = APIError;
 FakeAnthropic.RateLimitError = RateLimitError;
+const rulesModule = load('api/_order-rules.ts');
+// Résultats recopiés dans ce contexte pour que deepStrictEqual compare les mêmes prototypes.
+const rules = { ...rulesModule, parseOrderWithRules: (...args) => JSON.parse(JSON.stringify(rulesModule.parseOrderWithRules(...args))) };
 const anthropicModules = {
+	'./_order-rules.js': rulesModule,
 	'@anthropic-ai/sdk': { __esModule: true, default: FakeAnthropic },
 	'@anthropic-ai/sdk/helpers/beta/zod': { betaZodOutputFormat: (schema) => ({ type: 'json_schema', schema }) },
 };
@@ -113,16 +117,48 @@ test('parse: invalid input, other origins and the honeypot never reach the model
 	assert.equal(calls.length, 0);
 });
 
-test('parse: missing key, rate limits and API errors are reported without details', async () => {
+test('parse: without a key or when Claude fails, the free rules answer', async () => {
 	const { createOrderParseHandler } = load('api/order-parse.ts', { modules: anthropicModules });
-	const noKey = createOrderParseHandler({ createClient: () => null, now: () => new Date() });
-	assert.equal((await noKey(post('/api/order-parse', { text: sample, locale: 'fr', website: '' }))).status, 503);
-	const limited = parseSetup(modelOutput, { fail: new RateLimitError(429) }).handler;
-	assert.equal((await limited(post('/api/order-parse', { text: sample, locale: 'fr', website: '' }))).status, 429);
-	const broken = parseSetup(modelOutput, { fail: new APIError(500) }).handler;
-	const response = await broken(post('/api/order-parse', { text: sample, locale: 'fr', website: '' }));
-	assert.equal(response.status, 502);
-	assert.deepEqual(await response.json(), { code: 'unavailable' });
+	const noKey = createOrderParseHandler({ createClient: () => null, now: () => new Date('2026-12-19T10:00:00Z') });
+	const free = await (await noKey(post('/api/order-parse', { text: sample, locale: 'fr', website: '' }))).json();
+	assert.equal(free.engine, 'rules');
+	assert.equal(free.code, 'ok');
+	for (const fail of [new RateLimitError(429), new APIError(500), new Error('timeout')]) {
+		const response = await parseSetup(modelOutput, { fail }).handler(post('/api/order-parse', { text: sample, locale: 'fr', website: '' }));
+		assert.equal(response.status, 200);
+		assert.equal((await response.json()).engine, 'rules');
+	}
+});
+
+test('rules: the example order becomes a precise list with date and estimated quantities', () => {
+	const text = "je veux pour le 25/12/2026 une commande de pain, fromage , pour 20 personnes , cafe, jus orange fraiche, l'eau, bar proteine, fruits mixte, fruits secs";
+	const result = rules.parseOrderWithRules(text, 'fr', '2026-12-19');
+	assert.equal(result.deliveryDate, '2026-12-25');
+	assert.equal(result.headcount, 20);
+	const byTitle = Object.fromEntries(result.items.map((item) => [item.title, item]));
+	assert.deepEqual(Object.keys(byTitle), [
+		'Baguette tradition', 'Plateau de fromages', 'Café en grains', 'Jus d’orange frais pressé',
+		'Eau minérale plate (bouteille 50 cl)', 'Barres protéinées', 'Corbeille de fruits frais de saison', 'Fruits secs assortis',
+	]);
+	assert.equal(byTitle['Baguette tradition'].quantity, 5);
+	assert.equal(byTitle['Eau minérale plate (bouteille 50 cl)'].quantity, 20);
+	assert.equal(byTitle['Barres protéinées'].estimated, true);
+});
+
+test('rules: equipment, explicit quantities, units, English and unknown items', () => {
+	const fr = rules.parseOrderWithRules('2 machines à panini, un air fryer, 10 kg de fromage et des ballons', 'fr', '2026-12-19');
+	assert.deepEqual(fr.items.map((i) => [i.title, i.quantity, i.unit, i.category]), [
+		['Machine à panini', 2, 'piece', 'equipment'],
+		['Friteuse à air chaud (air fryer)', 1, 'piece', 'equipment'],
+		['Plateau de fromages', 10, 'kg', 'food'],
+		['Ballons', 1, 'piece', 'other'],
+	]);
+	assert.equal(fr.items[1].estimated, true);
+	assert.equal(fr.items[0].estimated, false);
+	const en = rules.parseOrderWithRules('Tomorrow, for 12 people: coffee machine, orange juice and croissants', 'en', '2026-12-19');
+	assert.equal(en.deliveryDate, '2026-12-20');
+	assert.deepEqual(en.items.map((i) => [i.title, i.quantity]), [['Coffee machine', 1], ['Fresh orange juice', 3], ['Assorted pastries', 18]]);
+	assert.equal(rules.parseOrderWithRules('bonjour, merci beaucoup', 'fr', '2026-12-19').items.length, 0);
 });
 
 // ---------- Photos ----------
