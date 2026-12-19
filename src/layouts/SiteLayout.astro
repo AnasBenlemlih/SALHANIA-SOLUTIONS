@@ -29,15 +29,19 @@ const englishUrl = new URL(alternates.en, Astro.site).href;
 const legal = legalTranslations[locale];
 const localeTag = locale === 'fr' ? 'fr_FR' : 'en_US';
 const otherLocaleTag = otherLocale === 'fr' ? 'fr_FR' : 'en_US';
+const ogImageUrl = new URL('/og-image.jpg', Astro.site).href;
 ---
 
 <!doctype html>
 <html lang={locale}>
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{seo.title}</title>
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<meta name="theme-color" content="#020617" />
 		<meta name="description" content={seo.description} />
 		<link rel="canonical" href={canonicalUrl} />
 		<link rel="alternate" hreflang="fr" href={frenchUrl} />
@@ -52,9 +56,14 @@ const otherLocaleTag = otherLocale === 'fr' ? 'fr_FR' : 'en_US';
 		<meta property="og:title" content={seo.title} />
 		<meta property="og:description" content={seo.description} />
 		<meta property="og:url" content={canonicalUrl} />
-		<meta name="twitter:card" content="summary" />
+		<meta property="og:image" content={ogImageUrl} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={content.seo.title} />
+		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={seo.title} />
 		<meta name="twitter:description" content={seo.description} />
+		<meta name="twitter:image" content={ogImageUrl} />
 	</head>
 	<body class="bg-stone-50 text-slate-900 antialiased">
 		<a
@@ -75,7 +84,7 @@ const otherLocaleTag = otherLocale === 'fr' ? 'fr_FR' : 'en_US';
 				</a>
 				<nav
 					aria-label={content.languageSelector}
-					class="order-3 flex w-full items-center justify-center gap-2 text-sm font-medium sm:order-none sm:w-auto"
+					class="flex items-center gap-2 text-sm font-medium"
 				>
 					{
 						locale === 'fr' ? (
@@ -119,27 +128,21 @@ const otherLocaleTag = otherLocale === 'fr' ? 'fr_FR' : 'en_US';
 				</nav>
 				<nav
 					aria-label={content.navigation.label}
-					class="hidden items-center gap-8 text-sm font-medium text-slate-600 sm:flex"
+					class="flex w-full items-center justify-between gap-4 text-sm font-medium text-slate-600 sm:w-auto sm:justify-start sm:gap-8"
 				>
-					<a class="transition hover:text-teal-800" href={`${homePath}#services`}>
+					<a class="whitespace-nowrap transition hover:text-teal-800" href={`${homePath}#services`}>
 						{content.navigation.services}
 					</a>
-					<a class="transition hover:text-teal-800" href={`${homePath}#engagements`}>
+					<a class="whitespace-nowrap transition hover:text-teal-800" href={`${homePath}#engagements`}>
 						{content.navigation.commitments}
 					</a>
 					<a
-						class="rounded-full bg-slate-900 px-5 py-2.5 text-white transition hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+						class="whitespace-nowrap rounded-full bg-slate-900 px-4 py-2.5 text-white sm:px-5 transition hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
 						href={`${homePath}#contact`}
 					>
 						{content.navigation.contact}
 					</a>
 				</nav>
-				<a
-					class="rounded-full bg-slate-900 px-4 py-2.5 text-sm font-medium text-white sm:hidden"
-					href={`${homePath}#contact`}
-				>
-					{content.navigation.mobileContact}
-				</a>
 			</div>
 		</header>
 

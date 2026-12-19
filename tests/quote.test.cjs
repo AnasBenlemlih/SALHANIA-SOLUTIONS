@@ -47,15 +47,19 @@ test('valid request reaches only the configured recipient with reply-to and idem
 });
 test('invalid fields, honeypot, cross-origin and oversized bodies never send email', async () => {
 	const { handler, calls } = setup();
-	for (const data of [{ ...payload, name: ' ' }, { ...payload, email: 'bad' }, { ...payload, service: 'unknown' }, { ...payload, website: 'bot' }]) {
+	for (const data of [{ ...payload, name: ' ' }, { ...payload, email: 'bad' }, { ...payload, service: 'unknown' }]) {
 		assert.equal((await handler(request(data))).status, 400);
 	}
+	const honeypot = await handler(request({ ...payload, website: 'bot' }));
+	assert.equal(honeypot.status, 200);
+	assert.equal((await honeypot.json()).code, 'accepted');
 	assert.equal((await handler(request(payload, 'https://other.example'))).status, 403);
 	assert.equal((await handler(request({ ...payload, description: 'a'.repeat(21000) }))).status, 413);
 	assert.equal(calls.length, 0);
 });
 test('missing configuration and upstream failures cannot report success', async () => {
 	assert.equal((await setup(undefined, {}).handler(request())).status, 503);
+	assert.equal((await setup(undefined, { RESEND_API_KEY: 'k', QUOTE_FROM_EMAIL: 'a@b.fr', QUOTE_TO_EMAIL: 'pas-un-email' }).handler(request())).status, 503);
 	assert.equal((await setup(async () => Response.json({}, { status: 429 })).handler(request())).status, 502);
 	assert.equal((await setup(async () => { throw new Error('Network'); }).handler(request())).status, 502);
 	assert.equal((await setup(async () => Response.json({})).handler(request())).status, 502);

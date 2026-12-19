@@ -37,7 +37,9 @@ Ne pas utiliser un compteur en mémoire : les fonctions peuvent avoir plusieurs 
 Le formulaire FR/EN conserve les données en cas d'échec, empêche les doubles clics
 et réutilise une clé d'idempotence lors d'une nouvelle tentative sans modification.
 La confirmation signifie acceptation par Resend, pas livraison garantie.
-Le destinataire est fixé côté serveur ; Répondre utilise l'adresse du prospect.
+Le destinataire est fixé côté serveur par `QUOTE_TO_EMAIL` (adresse e-mail valide
+obligatoire, sinon l'API répond 503) ; Répondre utilise l'adresse du prospect.
+Un envoi qui remplit le champ piège reçoit une réponse de succès, mais aucun e-mail n'est envoyé.
 La messagerie directe reste disponible en alternative.
 
 `astro dev` et `astro preview` ne servent pas les fonctions Vercel :
@@ -61,10 +63,20 @@ empêcher la collecte.
 - `src/layouts/SiteLayout.astro` : métadonnées localisées, navigation, langue et pied de page.
 - `src/styles/` : styles globaux et fondation Tailwind.
 - `src/components/` : structure de page et composants réutilisables.
-- `src/content/` : contenu éditorial structuré, à alimenter uniquement avec des informations vérifiées.
-- `public/` : fichiers servis tels quels, dont `robots.txt`.
+- `src/i18n/legal.ts` : identité de l'entreprise (dont l'adresse e-mail affichée) et pages légales.
+- `vercel.json` : en-têtes de sécurité HTTP et cache des fichiers `/_astro/`.
+- `public/` : fichiers servis tels quels, dont `robots.txt`, les favicons et
+  `og-image.jpg` (image de partage 1200 × 630 px pour les réseaux sociaux).
 
 Les services, réalisations, clients et certifications ne sont pas inventés; les contenus correspondants seront publiés lorsque des informations réelles seront disponibles.
+
+## Sécurité
+
+La politique CSP des scripts et styles est générée par Astro (`security.csp` dans
+`astro.config.mjs`) avec les empreintes des scripts intégrés à chaque page.
+Les autres en-têtes (HSTS, `frame-ancestors`, `X-Content-Type-Options`, etc.) sont
+dans `vercel.json`. Après tout ajout de script ou de service tiers, vérifier la
+console du navigateur sur un déploiement Preview pour repérer un blocage CSP.
 
 ## Langues et traductions
 

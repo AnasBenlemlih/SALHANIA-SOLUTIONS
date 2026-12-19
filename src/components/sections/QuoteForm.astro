@@ -1,28 +1,29 @@
 ---
 import { quoteTranslations } from '../../i18n/quote';
-import type { PageContent } from '../../i18n/translations';
-interface Props { content: PageContent }
-const { content } = Astro.props;
-const t = quoteTranslations[Astro.url.pathname.startsWith('/en/') ? 'en' : 'fr'];
+import { company } from '../../i18n/legal';
+import type { Locale, PageContent } from '../../i18n/translations';
+interface Props { content: PageContent; locale: Locale }
+const { content, locale } = Astro.props;
+const t = quoteTranslations[locale];
 ---
 
 <form id="quote-form" aria-labelledby="quote-title" class="rounded-2xl border border-slate-700 bg-slate-900 p-6 sm:p-8" data-sending={t.sending} data-success={t.success} data-error={t.error} data-invalid={t.invalid}>
 	<h3 id="quote-title" class="text-2xl font-semibold">{t.title}</h3>
 	<p class="mt-3 text-sm text-slate-300">{t.help}</p>
 	<div class="mt-6 grid gap-5 sm:grid-cols-2">
-		<div><label for="quote-name">{t.name} *</label><input id="quote-name" name="name" required maxlength="100" autocomplete="name" /></div>
-		<div><label for="quote-company">{t.company} *</label><input id="quote-company" name="company" required maxlength="120" autocomplete="organization" /></div>
-		<div><label for="quote-email">{t.email} *</label><input id="quote-email" name="email" type="email" required maxlength="160" autocomplete="email" /></div>
+		<div><label for="quote-name">{t.name} <span aria-hidden="true">*</span></label><input id="quote-name" name="name" required maxlength="100" autocomplete="name" /></div>
+		<div><label for="quote-company">{t.company} <span aria-hidden="true">*</span></label><input id="quote-company" name="company" required maxlength="120" autocomplete="organization" /></div>
+		<div><label for="quote-email">{t.email} <span aria-hidden="true">*</span></label><input id="quote-email" name="email" type="email" required maxlength="160" autocomplete="email" /></div>
 		<div><label for="quote-phone">{t.phone}</label><input id="quote-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" /></div>
-		<div class="sm:col-span-2"><label for="quote-service">{t.service} *</label><select id="quote-service" name="service" required><option value="">{t.choose}</option>{content.services.items.map(s => <option value={s.image}>{s.title}</option>)}<option value="multiple">{t.multiple}</option></select></div>
-		<div class="sm:col-span-2"><label for="quote-location">{t.location} *</label><input id="quote-location" name="location" required maxlength="150" /></div>
-		<div class="sm:col-span-2"><label for="quote-description">{t.description} *</label><textarea id="quote-description" name="description" rows="5" required maxlength="3000"></textarea></div>
+		<div class="sm:col-span-2"><label for="quote-service">{t.service} <span aria-hidden="true">*</span></label><select id="quote-service" name="service" required><option value="">{t.choose}</option>{content.services.items.map(s => <option value={s.image}>{s.title}</option>)}<option value="multiple">{t.multiple}</option></select></div>
+		<div class="sm:col-span-2"><label for="quote-location">{t.location} <span aria-hidden="true">*</span></label><input id="quote-location" name="location" required maxlength="150" /></div>
+		<div class="sm:col-span-2"><label for="quote-description">{t.description} <span aria-hidden="true">*</span></label><textarea id="quote-description" name="description" rows="5" required maxlength="3000"></textarea></div>
 	</div>
 	<div hidden aria-hidden="true"><label for="quote-website">Website</label><input id="quote-website" name="website" tabindex="-1" autocomplete="off" /></div>
 	<p class="mt-5 text-sm leading-6 text-slate-300">{t.privacy}</p>
 	<button disabled type="submit" class="mt-6 rounded-full bg-teal-400 px-6 py-3 font-semibold text-slate-950 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300">{t.submit}</button>
 	<p role="status" aria-live="polite" class="mt-4 text-sm leading-6"></p>
-	<noscript><p>{t.nojs} <a href="mailto:contact@salhania-solutions.fr">contact@salhania-solutions.fr</a></p></noscript>
+	<noscript><p>{t.nojs} <a href={`mailto:${company.email}`}>{company.email}</a></p></noscript>
 </form>
 <style>
 	label { display: block; margin-bottom: .5rem; }
@@ -38,7 +39,14 @@ const t = quoteTranslations[Astro.url.pathname.startsWith('/en/') ? 'en' : 'fr']
 		button.disabled = false;
 		let requestId = crypto.randomUUID();
 		let pending = false;
-		form.addEventListener('input', () => { requestId = crypto.randomUUID(); });
+		form.addEventListener('input', event => {
+			requestId = crypto.randomUUID();
+			if (event.target instanceof HTMLElement) event.target.removeAttribute('aria-invalid');
+		});
+		// Signale aux lecteurs d'écran les champs refusés par la validation du navigateur.
+		form.addEventListener('invalid', event => {
+			if (event.target instanceof HTMLElement) event.target.setAttribute('aria-invalid', 'true');
+		}, true);
 		form.addEventListener('submit', async event => {
 			event.preventDefault();
 			if (pending || !form.reportValidity()) return;

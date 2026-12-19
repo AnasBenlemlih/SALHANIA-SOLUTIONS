@@ -14,9 +14,7 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.0.3",
     "@astrojs/sitemap": "^3.7.4",
-    "@lucide/astro": "^1.69.0",
     "@tailwindcss/vite": "^4.3.4",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.0",

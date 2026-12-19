@@ -17,9 +17,10 @@ const schema = z.object({
 	service: z.enum(services),
 	location: z.string().trim().min(1).max(150),
 	description: z.string().trim().min(1).max(3000),
-	website: z.literal(''),
+	website: z.string().max(200),
 	requestId: z.uuid(),
 });
+const emailSchema = z.string().trim().pipe(z.email());
 
 const reply = (status: number, code: string) =>
 	Response.json({ code }, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -39,12 +40,15 @@ export default {
 		}
 		const parsed = schema.safeParse(body);
 		if (!parsed.success) return reply(400, 'invalid');
+		const data = parsed.data;
+		// Champ piège rempli : on répond comme un succès pour ne pas signaler la détection au robot.
+		if (data.website !== '') return reply(200, 'accepted');
 		const { RESEND_API_KEY, QUOTE_FROM_EMAIL, QUOTE_TO_EMAIL } = process.env;
-		if (!RESEND_API_KEY || !QUOTE_FROM_EMAIL || QUOTE_TO_EMAIL !== 'contact@salhania-solutions.fr') {
+		const recipient = emailSchema.safeParse(QUOTE_TO_EMAIL ?? '');
+		if (!RESEND_API_KEY || !QUOTE_FROM_EMAIL || !recipient.success) {
 			console.error('Quote email configuration missing or invalid.');
 			return reply(503, 'unavailable');
 		}
-		const data = parsed.data;
 		const text = [
 			'Demande de devis — SALHANIA SOLUTIONS',
 			`Nom : ${data.name}`,
@@ -66,7 +70,7 @@ export default {
 				},
 				body: JSON.stringify({
 					from: QUOTE_FROM_EMAIL,
-					to: [QUOTE_TO_EMAIL],
+					to: [recipient.data],
 					reply_to: data.email,
 					subject: 'Demande de devis — SALHANIA SOLUTIONS',
 					text,

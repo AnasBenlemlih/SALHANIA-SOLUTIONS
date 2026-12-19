@@ -6,13 +6,15 @@ import vendingMachineImage from '../assets/services/distribution-automatique.png
 import officeSuppliesImage from '../assets/services/fournitures-professionnelles.png';
 import workplaceImage from '../assets/services/equipements-espaces-professionnels.png';
 import logisticsImage from '../assets/services/logistique-approvisionnement.png';
-import type { PageContent, ServiceImageKey } from '../i18n/translations';
+import { company } from '../i18n/legal';
+import type { Locale, PageContent, ServiceImageKey } from '../i18n/translations';
 
 interface Props {
 	content: PageContent;
+	locale: Locale;
 }
 
-const { content } = Astro.props;
+const { content, locale } = Astro.props;
 const serviceImages = {
 	vending: vendingMachineImage,
 	supplies: officeSuppliesImage,
@@ -24,11 +26,13 @@ const serviceImages = {
 const siteUrl = Astro.site?.href ?? 'https://salhania-solutions.fr/';
 const structuredData = {
 	'@context': 'https://schema.org',
-	'@type': 'Organization',
+	'@type': 'LocalBusiness',
 	'@id': `${siteUrl}#organization`,
-	name: 'SALHANIA SOLUTIONS',
+	name: company.name,
 	url: siteUrl,
-	email: 'contact@salhania-solutions.fr',
+	logo: new URL('/favicon.svg', siteUrl).href,
+	image: new URL('/og-image.jpg', siteUrl).href,
+	email: company.email,
 	description: content.seo.description,
 	identifier: { '@type': 'PropertyValue', propertyID: 'SIREN', value: '107142671' },
 	address: {
@@ -108,10 +112,11 @@ const structuredData = {
 			</div>
 			<div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
 				{content.services.items.map((service) => (
-					<article class="overflow-hidden rounded-2xl border border-slate-200 bg-stone-50 transition hover:-translate-y-1 hover:shadow-lg">
+					<article class="overflow-hidden rounded-2xl border border-slate-200 bg-stone-50 motion-safe:transition motion-safe:hover:-translate-y-1 hover:shadow-lg">
 						<Image
 							src={serviceImages[service.image]}
 							alt={service.imageAlt}
+							width={960}
 							widths={[320, 480, 640, 960]}
 							sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"
 							format="webp"
@@ -174,12 +179,12 @@ const structuredData = {
 				<p class="mt-4 max-w-2xl leading-7 text-slate-300">{content.contact.description}</p>
 			<a
 				class="mt-6 inline-flex max-w-full break-all rounded-full bg-teal-400 px-6 py-3 font-semibold text-slate-950 transition hover:bg-teal-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300"
-				href="mailto:contact@salhania-solutions.fr"
+				href={`mailto:${company.email}`}
 			>
-				contact@salhania-solutions.fr
+				{company.email}
 			</a>
 			</div>
-			<QuoteForm content={content} />
+			<QuoteForm content={content} locale={locale} />
 		</div>
 	</section>
 </main>
