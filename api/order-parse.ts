@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { parseOrderWithRules } from './_order-rules.js';
+import { refineWithLocalLlm, type LocalLlmConfig } from './_order-local.js';
 
 /**
  * Analyse d'un texte libre de commande : par Claude si ANTHROPIC_API_KEY est définie,
@@ -56,11 +57,22 @@ Ta tâche : extraire la liste d'articles demandés.
 export interface OrderParseDeps {
 	createClient: () => Pick<Anthropic, 'beta'> | null;
 	now: () => Date;
+	/** IA locale gratuite (Ollama), ou null si OLLAMA_URL n'est pas définie. */
+	local?: LocalLlmConfig | null;
+	fetchImpl?: typeof fetch;
 }
+
+const localConfig = (): LocalLlmConfig | null => {
+	const url = process.env.OLLAMA_URL?.trim();
+	if (!url || !/^https:\/\//.test(url)) return null;
+	return { url, auth: process.env.OLLAMA_AUTH?.trim() ?? '', model: process.env.OLLAMA_MODEL?.trim() || 'qwen2.5:7b' };
+};
 
 const defaultDeps: OrderParseDeps = {
 	createClient: () => (process.env.ANTHROPIC_API_KEY ? new Anthropic({ timeout: 25_000, maxRetries: 0 }) : null),
 	now: () => new Date(),
+	local: localConfig(),
+	fetchImpl: (...args) => fetch(...args),
 };
 
 /** Date du jour à Paris, au format AAAA-MM-JJ. */
@@ -90,18 +102,30 @@ export function createOrderParseHandler(deps: OrderParseDeps) {
 
 		const today = parisDate(deps.now());
 		// Sans clé Claude (offre gratuite) ou en cas d'échec : analyse par règles, sans IA.
-		const withRules = () => {
+		// Si une IA locale gratuite (Ollama via ngrok) est configurée, elle précise les mots non reconnus.
+		const withRules = async () => {
 			const result = parseOrderWithRules(text, locale, today);
+			let items = result.items;
+			let engine = 'rules';
+			if (deps.local) {
+				try {
+					const refined = await refineWithLocalLlm(items, { headcount: result.headcount, locale }, deps.local, deps.fetchImpl ?? fetch);
+					items = refined.items;
+					if (refined.used) engine = 'rules+local';
+				} catch {
+					console.error('Local LLM unavailable, keeping rules only.');
+				}
+			}
 			let deliveryDate = result.deliveryDate;
 			const pastDate = deliveryDate !== null && deliveryDate < today;
 			if (pastDate) deliveryDate = null;
 			return reply(200, {
-				code: result.items.length ? 'ok' : 'empty',
-				items: result.items,
+				code: items.length ? 'ok' : 'empty',
+				items,
 				deliveryDate,
 				headcount: result.headcount,
 				pastDate,
-				engine: 'rules',
+				engine,
 			});
 		};
 		const client = deps.createClient();

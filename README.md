@@ -62,7 +62,18 @@ et les quantités. Les mots non reconnus deviennent des articles « Autre » mod
 Cette analyse sert aussi de secours si l'appel à Claude échoue. Pour enrichir la
 reconnaissance, ajouter des entrées au tableau `catalog` de ce fichier.
 
+IA gratuite auto-hébergée (facultative) : un modèle open source (`qwen2.5:7b`) tourne
+dans Ollama sur le PC de Salhania, joint par un tunnel ngrok protégé par mot de passe.
+Lancer `scripts/start-local-ai.ps1` sur ce PC (fenêtre à laisser ouverte). Le modèle
+précise alors les articles que les règles n'ont pas reconnus (`api/_order-local.ts`).
+Si le PC est éteint ou le tunnel coupé, les règles seules répondent.
+
 Variables Vercel supplémentaires (Production et Preview, jamais préfixées `PUBLIC_`) :
+
+- `OLLAMA_URL` : adresse https du tunnel ngrok (par exemple `https://xxx.ngrok-free.dev`).
+- `OLLAMA_AUTH` : `utilisateur:motdepasse` du tunnel (contenu du fichier
+  `%USERPROFILE%\salhania-ollama-acces.txt`, jamais dans Git).
+- `OLLAMA_MODEL` (facultative) : modèle Ollama, `qwen2.5:7b` par défaut.
 
 - `ANTHROPIC_API_KEY` (facultative) : clé de la Console Anthropic pour l'analyse par IA.
   Définir aussi une limite de dépense mensuelle dans la Console (environ 0,03 $ par génération).

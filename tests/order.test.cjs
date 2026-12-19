@@ -13,7 +13,7 @@ function load(file, { env = {}, modules = {} } = {}) {
 	vm.runInNewContext(source, {
 		exports,
 		require: (name) => (name in modules ? modules[name] : require(name)),
-		Response, Request, TextEncoder, URL, AbortSignal, Intl, Date, Math, Number,
+		Response, Request, TextEncoder, URL, AbortSignal, Intl, Date, Math, Number, btoa,
 		fetch: () => { throw new Error('network disabled in tests'); },
 		process: { env }, console: { error() {} },
 	});
@@ -30,8 +30,10 @@ FakeAnthropic.RateLimitError = RateLimitError;
 const rulesModule = load('api/_order-rules.ts');
 // Résultats recopiés dans ce contexte pour que deepStrictEqual compare les mêmes prototypes.
 const rules = { ...rulesModule, parseOrderWithRules: (...args) => JSON.parse(JSON.stringify(rulesModule.parseOrderWithRules(...args))) };
+const localModule = load('api/_order-local.ts', { modules: { './_order-rules.js': rulesModule } });
 const anthropicModules = {
 	'./_order-rules.js': rulesModule,
+	'./_order-local.js': localModule,
 	'@anthropic-ai/sdk': { __esModule: true, default: FakeAnthropic },
 	'@anthropic-ai/sdk/helpers/beta/zod': { betaZodOutputFormat: (schema) => ({ type: 'json_schema', schema }) },
 };
@@ -128,6 +130,33 @@ test('parse: without a key or when Claude fails, the free rules answer', async (
 		assert.equal(response.status, 200);
 		assert.equal((await response.json()).engine, 'rules');
 	}
+});
+
+test('local LLM: unknown words are refined through the protected tunnel, failures keep the rules', async () => {
+	const { createOrderParseHandler } = load('api/order-parse.ts', { modules: anthropicModules });
+	const calls = [];
+	const tunnel = async (url, init) => {
+		calls.push([String(url), init]);
+		return Response.json({ message: { content: JSON.stringify({ items: [
+			{ title: 'Ballons de baudruche assortis', category: 'supplies', unit: 'pack', quantity: 2, photoQuery: 'party balloons' },
+		] }) } });
+	};
+	const local = { url: 'https://demo.ngrok-free.app', auth: 'salhania:secret', model: 'qwen2.5:7b' };
+	const text = 'Pour 20 personnes : du pain et des ballons';
+	const handler = createOrderParseHandler({ createClient: () => null, now: () => new Date('2026-12-19T10:00:00Z'), local, fetchImpl: tunnel });
+	const body = await (await handler(post('/api/order-parse', { text, locale: 'fr', website: '' }))).json();
+	assert.equal(body.engine, 'rules+local');
+	assert.deepEqual(body.items.map((i) => i.title), ['Baguette tradition', 'Ballons de baudruche assortis']);
+	assert.equal(body.items[0].quantity, 5);
+	assert.equal(calls[0][0], 'https://demo.ngrok-free.app/api/chat');
+	assert.equal(calls[0][1].headers.Authorization, `Basic ${Buffer.from('salhania:secret').toString('base64')}`);
+	assert.ok(JSON.parse(calls[0][1].body).messages[1].content.includes('1. Ballons'));
+
+	const down = createOrderParseHandler({ createClient: () => null, now: () => new Date('2026-12-19T10:00:00Z'), local,
+		fetchImpl: async () => { throw new Error('tunnel closed'); } });
+	const fallback = await (await down(post('/api/order-parse', { text, locale: 'fr', website: '' }))).json();
+	assert.equal(fallback.engine, 'rules');
+	assert.equal(fallback.items[1].title, 'Ballons');
 });
 
 test('rules: the example order becomes a precise list with date and estimated quantities', () => {
