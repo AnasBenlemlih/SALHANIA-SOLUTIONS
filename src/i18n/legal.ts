@@ -4,7 +4,7 @@ import type { Locale } from './translations';
 
 export const company = {
 	name: 'SALHANIA SOLUTIONS',
-	legalForm: 'SASU', // ex. SAS, SASU
+	legalForm: 'SAS', // ex. SAS, SASU
 	email: 'contact@salhania-solutions.fr'
 } as const;
 
